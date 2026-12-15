@@ -38,33 +38,32 @@ public class SecurityConfig {
                                 "/webjars/**"
                         ).permitAll()
 
-                        // Administrative catalogue and editing operations
-                        .requestMatchers(HttpMethod.GET,
+                        // Administrative endpoints, regardless of HTTP method
+                        .requestMatchers(
                                 "/api/toefl-speaking/sections-summaries",
                                 "/api/toefl-speaking/sections-summaries/drafts",
-                                "/api/toefl-speaking/material/*/section"
-                        ).hasRole("ADMIN")
-
-                        // Material creation
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/toefl-speaking/material/section/upload",
-                                "/api/toefl-speaking/material/section/draft"
-                        ).hasRole("ADMIN")
-
-                        // Material modification and publication
-                        .requestMatchers(HttpMethod.PATCH,
                                 "/api/toefl-speaking/material/*/section",
-                                "/api/toefl-speaking/material/*/publish"
-                        ).hasRole("ADMIN")
-
-                        // Material deletion
-                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/toefl-speaking/material/section/upload",
+                                "/api/toefl-speaking/material/section/draft",
+                                "/api/toefl-speaking/material/*/publish",
                                 "/api/toefl-speaking/material/*"
                         ).hasRole("ADMIN")
 
-                        // Learning resources require authentication.
-                        // Resource-level checks are performed separately.
-                        .anyRequest().authenticated()
+                        // Learning resources: authentication and resource-level checks
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/toefl-speaking/material/*/part/*/question/*",
+                                "/api/toefl-speaking/material-nodes/*/assets",
+                                "/api/storage/presigned-url"
+                        ).authenticated()
+
+                        .requestMatchers(HttpMethod.HEAD,
+                                "/api/toefl-speaking/material/*/part/*/question/*",
+                                "/api/toefl-speaking/material-nodes/*/assets",
+                                "/api/storage/presigned-url"
+                        ).authenticated()
+
+                        // Deny any endpoint not explicitly authorised
+                        .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
