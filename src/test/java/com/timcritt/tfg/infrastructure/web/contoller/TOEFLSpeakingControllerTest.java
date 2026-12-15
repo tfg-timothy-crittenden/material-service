@@ -4,6 +4,7 @@ import com.timcritt.tfg.application.dto.SpeakingSectionEditResult;
 import com.timcritt.tfg.application.port.inbound.TOEFLSpeakingMaterialCommandUseCase;
 import com.timcritt.tfg.application.port.inbound.TOEFLSpeakingNavigationUseCase;
 import com.timcritt.tfg.domain.model.MaterialStatus;
+import com.timcritt.tfg.infrastructure.security.authorization.MaterialReadAuthorizationService;
 import com.timcritt.tfg.infrastructure.web.validation.SpeakingMultipartFieldValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ class TOEFLSpeakingControllerTest {
     private final TOEFLSpeakingMaterialCommandUseCase commandUseCase = mock(TOEFLSpeakingMaterialCommandUseCase.class);
     private final SpeakingMultipartFieldValidator multipartFieldValidator = new SpeakingMultipartFieldValidator();
 
+    private final MaterialReadAuthorizationService authorizationService =
+            mock(MaterialReadAuthorizationService.class);
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -40,7 +44,8 @@ class TOEFLSpeakingControllerTest {
         TOEFLSpeakingController controller = new TOEFLSpeakingController(
                 navigationUseCase,
                 commandUseCase,
-                multipartFieldValidator
+                multipartFieldValidator,
+                authorizationService
         );
 
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
@@ -104,6 +109,48 @@ class TOEFLSpeakingControllerTest {
         mockMvc.perform(get("/api/toefl-speaking/material/{materialId}/section", 55L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DRAFT"));
+    }
+
+    @Test
+    void getAssets_authorizesBeforeRetrievingAssets() {
+        TOEFLSpeakingController controller = new TOEFLSpeakingController(
+                navigationUseCase,
+                commandUseCase,
+                multipartFieldValidator,
+                authorizationService
+        );
+
+        when(navigationUseCase.getAssetsByMaterialNodeId(150L))
+                .thenReturn(java.util.List.of());
+
+        controller.getAssetsByMaterialNodeId(150L);
+
+        var order = org.mockito.Mockito.inOrder(
+                authorizationService, navigationUseCase);
+
+        order.verify(authorizationService).assertCanReadNode(150L);
+        order.verify(navigationUseCase).getAssetsByMaterialNodeId(150L);
+    }
+
+    @Test
+    void getAssets_whenAccessDenied_neverRetrievesAssets() {
+        TOEFLSpeakingController controller = new TOEFLSpeakingController(
+                navigationUseCase,
+                commandUseCase,
+                multipartFieldValidator,
+                authorizationService
+        );
+
+        org.mockito.Mockito.doThrow(
+                new org.springframework.security.access.AccessDeniedException("Denied"))
+                .when(authorizationService).assertCanReadNode(150L);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> controller.getAssetsByMaterialNodeId(150L))
+                .isInstanceOf(
+                        org.springframework.security.access.AccessDeniedException.class);
+
+        verifyNoInteractions(navigationUseCase);
     }
 }
 

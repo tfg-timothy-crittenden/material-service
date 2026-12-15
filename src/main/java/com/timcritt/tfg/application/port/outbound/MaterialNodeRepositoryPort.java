@@ -24,4 +24,6 @@ public interface MaterialNodeRepositoryPort {
     //Refactor
 
 
+
+    Optional<Long> findMaterialIdByNodeId(Long nodeId);
 }

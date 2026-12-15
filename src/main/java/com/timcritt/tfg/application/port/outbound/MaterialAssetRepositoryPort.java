@@ -12,5 +12,7 @@ public interface MaterialAssetRepositoryPort {
 
     
 
+
+    List<Long> findMaterialIdsByStorageKey(String storageKey);
 }
 

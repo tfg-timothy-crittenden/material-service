@@ -3,6 +3,7 @@ package com.timcritt.tfg.infrastructure.web.contoller;
 import com.timcritt.tfg.application.port.inbound.TOEFLSpeakingMaterialCommandUseCase;
 import com.timcritt.tfg.application.port.inbound.TOEFLSpeakingNavigationUseCase;
 import com.timcritt.tfg.infrastructure.security.authorization.MaterialId;
+import com.timcritt.tfg.infrastructure.security.authorization.MaterialReadAuthorizationService;
 import com.timcritt.tfg.infrastructure.security.authorization.RequireMaterialReadAccess;
 import com.timcritt.tfg.infrastructure.web.dto.DraftSaveResponseDto;
 import com.timcritt.tfg.infrastructure.web.dto.MaterialAssetDto;
@@ -33,14 +34,17 @@ public class TOEFLSpeakingController {
     private final TOEFLSpeakingNavigationUseCase navigationUseCase;
     private final TOEFLSpeakingMaterialCommandUseCase commandUseCase;
     private final SpeakingMultipartFieldValidator multipartFieldValidator;
+    private final MaterialReadAuthorizationService authorizationService;
 
     public TOEFLSpeakingController(
             TOEFLSpeakingNavigationUseCase navigationUseCase,
             TOEFLSpeakingMaterialCommandUseCase commandUseCase,
-            SpeakingMultipartFieldValidator multipartFieldValidator) {
+            SpeakingMultipartFieldValidator multipartFieldValidator,
+            MaterialReadAuthorizationService authorizationService) {
         this.navigationUseCase = navigationUseCase;
         this.commandUseCase = commandUseCase;
         this.multipartFieldValidator = multipartFieldValidator;
+        this.authorizationService = authorizationService;
     }
 
     //Only accessible to users that have been assigned the material
@@ -146,6 +150,7 @@ public class TOEFLSpeakingController {
     @GetMapping(value = "/material-nodes/{nodeId}/assets", produces = MediaType.APPLICATION_JSON_VALUE)
     @StandardApiErrorResponses
     public ResponseEntity<List<MaterialAssetDto>> getAssetsByMaterialNodeId(@PathVariable Long nodeId) {
+        authorizationService.assertCanReadNode(nodeId);
         List<MaterialAssetDto> dtos = navigationUseCase.getAssetsByMaterialNodeId(nodeId)
                 .stream()
                 .map(MaterialAssetDtoMapper::toDto)

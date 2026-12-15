@@ -1,5 +1,7 @@
 package com.timcritt.tfg.infrastructure.persistence.spring;
 
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
 import com.timcritt.tfg.infrastructure.persistence.jpa.MaterialAssetEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -13,4 +15,12 @@ public interface MaterialAssetJpaRepository extends JpaRepository<MaterialAssetE
     List<MaterialAssetEntity> findByMaterialNode_IdIn(
             Collection<Long> materialNodeIds
     );
+
+    @Query("""
+        SELECT DISTINCT a.materialNode.materialId
+        FROM MaterialAssetEntity a
+        WHERE a.storageKey = :storageKey
+        """)
+    List<Long> findMaterialIdsByStorageKey(
+            @Param("storageKey") String storageKey);
 }

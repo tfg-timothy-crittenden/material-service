@@ -46,4 +46,9 @@ public class MaterialAssetRepositoryAdapter implements MaterialAssetRepositoryPo
         repository.deleteById(id);
     }
     // Add more methods as needed
+
+    @Override
+    public List<Long> findMaterialIdsByStorageKey(String storageKey) {
+        return repository.findMaterialIdsByStorageKey(storageKey);
+    }
 }

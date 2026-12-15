@@ -26,4 +26,12 @@ public interface MaterialNodeJpaRepository extends JpaRepository<MaterialNodeJpa
     Optional<MaterialNodeJpaEntity> findByParentNodeIdAndDisplayOrder(Long parentNodeId, Integer displayOrder);
 
     List<MaterialNodeJpaEntity> findByMaterialId(Long materialId);
+
+    @Query("""
+        SELECT n.materialId
+        FROM MaterialNodeJpaEntity n
+        WHERE n.id = :nodeId
+        """)
+    Optional<Long> findMaterialIdByNodeId(
+            @Param("nodeId") Long nodeId);
 }
