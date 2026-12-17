@@ -25,6 +25,15 @@ jobs:
       - name: Build
         run: mvn -B clean verify
 
+      - name: Check OpenAPI compatibility
+        uses: oasdiff/oasdiff-action/breaking@v0
+        with:
+          base: contracts/openapi-baseline.json
+          revision: target/openapi.json
+          fail-on: WARN
+          review: false
+          github-token: ""
+
   sonarqube:
     name: SonarQube Cloud Scan
     runs-on: ubuntu-latest

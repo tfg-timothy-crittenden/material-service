@@ -39,6 +39,21 @@ class OpenApiDocumentationTest {
     private MockMvc mockMvc;
 
     @Test
+    void exportOpenApiContract() throws Exception {
+        byte[] specification = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+
+        java.nio.file.Path output = java.nio.file.Path.of(
+                "target", "openapi.json");
+
+        java.nio.file.Files.createDirectories(output.getParent());
+        java.nio.file.Files.write(output, specification);
+    }
+
+    @Test
     void apiDocs_arePublic_andUseOpenApi31() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
