@@ -6,63 +6,13 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build and Test
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: Generate OpenAPI contract
-        run: mvn -B clean -Dtest=OpenApiDocumentationTest test
-
-      - name: Check OpenAPI compatibility
-        uses: oasdiff/oasdiff-action/breaking@v0
-        with:
-          base: contracts/openapi-baseline.json
-          revision: target/openapi.json
-          fail-on: WARN
-          review: false
-          github-token: ""
-
-      - name: Build and test
-        run: mvn -B verify
-
-  sonarqube:
-    name: SonarQube Cloud Scan
-    runs-on: ubuntu-latest
-    needs: build
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: SonarQube Cloud Scan
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          mvn -B
-          org.sonarsource.scanner.maven:sonar-maven-plugin:5.6.0.6792:sonar
-          -Dsonar.projectKey=material-service
-          -Dsonar.organization=tfg-timothy-crittenden
-          -Dsonar.host.url=https://sonarcloud.io
-          -Dsonar.java.binaries=target/classes
-          -Dsonar.verbose=true
+  ci:
+    uses: tfg-timothy-crittenden/ci-workflows/.github/workflows/java-ci.yml@v1.0.0
+    with:
+      sonar-project-key: material-service
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
