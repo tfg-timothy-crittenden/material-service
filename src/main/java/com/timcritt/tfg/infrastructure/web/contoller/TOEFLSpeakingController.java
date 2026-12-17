@@ -139,7 +139,7 @@ public class TOEFLSpeakingController {
     }
 
 
-    @DeleteMapping("/material/{materialId}")
+    @DeleteMapping("/material/{materialId}/remove")
     @StandardApiErrorResponses
     public ResponseEntity<Void> deleteSpeakingSection(@PathVariable Long materialId) {
         commandUseCase.deleteSpeakingSection(materialId);
