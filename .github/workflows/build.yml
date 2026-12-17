@@ -22,8 +22,8 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build
-        run: mvn -B clean verify
+      - name: Generate OpenAPI contract
+        run: mvn -B clean -Dtest=OpenApiDocumentationTest test
 
       - name: Check OpenAPI compatibility
         uses: oasdiff/oasdiff-action/breaking@v0
@@ -33,6 +33,9 @@ jobs:
           fail-on: WARN
           review: false
           github-token: ""
+
+      - name: Build and test
+        run: mvn -B verify
 
   sonarqube:
     name: SonarQube Cloud Scan

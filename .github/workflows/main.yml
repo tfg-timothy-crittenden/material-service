@@ -30,8 +30,20 @@ jobs:
       - name: Make Maven wrapper executable
         run: chmod +x ./mvnw
 
+      - name: Generate OpenAPI contract
+        run: ./mvnw -B clean -Dtest=OpenApiDocumentationTest test
+
+      - name: Check OpenAPI compatibility
+        uses: oasdiff/oasdiff-action/breaking@v0
+        with:
+          base: contracts/openapi-baseline.json
+          revision: target/openapi.json
+          fail-on: WARN
+          review: false
+          github-token: ""
+
       - name: Run tests
-        run: ./mvnw test
+        run: ./mvnw -B verify
 
   publish:
     runs-on: ubuntu-latest
