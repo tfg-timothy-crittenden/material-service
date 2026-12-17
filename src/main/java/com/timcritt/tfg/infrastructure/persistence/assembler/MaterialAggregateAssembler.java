@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 public final class MaterialAggregateAssembler {
@@ -25,6 +26,7 @@ public final class MaterialAggregateAssembler {
             List<MaterialNodeJpaEntity> nodeEntities,
             List<MaterialAssetEntity> assetEntities
     ) {
+        Objects.requireNonNull(materialEntity, "materialEntity");
         Material material = MaterialEntityMapper.toDomain(materialEntity);
 
         if (materialEntity.getMaterialNodeId() == null) {

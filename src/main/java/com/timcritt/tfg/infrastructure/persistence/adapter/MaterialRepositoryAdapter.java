@@ -166,6 +166,7 @@ public class MaterialRepositoryAdapter implements MaterialRepositoryPort {
             Long persistedParentNodeId,
             IdentityHashMap<MaterialNode, MaterialNodeJpaEntity> savedNodesByDomainInstance
     ) {
+        Objects.requireNonNull(domainNode, "domainNode");
         MaterialNodeJpaEntity savedNode = nodeRepository.save(
                 MaterialNodeEntityMapper.toEntity(
                         domainNode,
