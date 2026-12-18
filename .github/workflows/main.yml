@@ -1,23 +1,46 @@
-name: Publish Docker image
+name: Promote Docker image
 
 on:
   workflow_dispatch:
     inputs:
-      image_tag:
-        description: "Tag to publish"
+      target_tag:
+        description: "Tag to assign"
         required: true
-        default: "latest"
+        type: choice
+        options:
+          - latest
+          - staging
+          - prod
 
 permissions:
   contents: read
   packages: write
 
 jobs:
-  publish:
-    uses: tfg-timothy-crittenden/ci-workflows/.github/workflows/java-publish.yml@36d811ef97ab3b0686849f666bbfd985a78d2823 # v1.1.0
-    with:
-      sonar-project-key: tfg-timothy-crittenden_material-service
-      sonar-coverage-path: target/site/jacoco/jacoco.xml
-      image-tags: ghcr.io/${{ github.repository }}:${{ inputs.image_tag }}
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  promote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull candidate image
+        env:
+          IMAGE_NAME: ghcr.io/${{ github.repository }}
+        run: |
+          docker pull "${IMAGE_NAME}:candidate"
+
+      - name: Promote image
+        env:
+          IMAGE_NAME: ghcr.io/${{ github.repository }}
+          TARGET_TAG: ${{ inputs.target_tag }}
+        run: |
+          docker tag \
+            "${IMAGE_NAME}:candidate" \
+            "${IMAGE_NAME}:${TARGET_TAG}"
+
+          docker push "${IMAGE_NAME}:${TARGET_TAG}"

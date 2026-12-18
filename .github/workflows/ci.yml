@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    if: github.event_name == 'pull_request'
+    uses: tfg-timothy-crittenden/ci-workflows/.github/workflows/java-ci.yml@1c0c9d887740a8ec1520adcb5df626ad043b5444 # v1.2.1
+    with:
+      sonar-project-key: tfg-timothy-crittenden_material-service
+      sonar-coverage-path: target/site/jacoco/jacoco.xml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: tfg-timothy-crittenden/ci-workflows/.github/workflows/java-publish.yml@1c0c9d887740a8ec1520adcb5df626ad043b5444 # v1.2.1
+    with:
+      sonar-project-key: tfg-timothy-crittenden_material-service
+      sonar-coverage-path: target/site/jacoco/jacoco.xml
+      docker-target: ci
+      use-verified-jar: true
+      image-tags: |
+        ghcr.io/${{ github.repository }}:${{ github.sha }}
+        ghcr.io/${{ github.repository }}:candidate
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
